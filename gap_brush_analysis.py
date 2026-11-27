@@ -280,6 +280,7 @@ def calc_2D_avg_RDP(_filename,
     avg_RDP_brush = None
     avg_RDP_gap = None
     concentration = None
+    poly_concentration = np.zeros(_system_dims[2])
 
     # retrieve NP locations
     for chunk in reverseread.read_from_end(_filename, frame_lines):
@@ -309,6 +310,10 @@ def calc_2D_avg_RDP(_filename,
                     part_data_gap[NPs_gap, 1] = float(split_line[2])
                     part_data_gap[NPs_gap, 2] = float(split_line[3])
                     NPs_gap += 1
+
+            elif split_line[0] == '1':
+                print(split_line)
+                poly_concentration[int(float(split_line[3]))] += 1
 
         # cycle through the z axis
 
@@ -412,7 +417,8 @@ def calc_2D_avg_RDP(_filename,
     # plt.show()
 
     #return normed_brush, normed_gap
-    return avg_RDP_brush/float(processed), avg_RDP_gap/float(processed), concentration/_system_dims[0]/_system_dims[1]/200.0
+    return (avg_RDP_brush/float(processed), avg_RDP_gap/float(processed),
+            concentration/_system_dims[0]/_system_dims[1]/200.0, poly_concentration/_system_dims[0]/_system_dims[1]/200.0)
 
 
 def build_density_voxels(filename,

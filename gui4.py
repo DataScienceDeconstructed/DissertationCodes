@@ -54,6 +54,7 @@ class DensityExplorer(QMainWindow):
         self.colorbars    = {1: None, 2: None}
         self.RDPs = {1: {'brush': None, 'gap': None}, 2: {'brush': None, 'gap': None}}
         self.concentrations = {1: {'brush': None, 'gap': None}, 2: {'brush': None, 'gap': None}}
+        self.poly_concentrations = {1: {'brush': None, 'gap': None}, 2: {'brush': None, 'gap': None}}
 
         self._build_ui()
 
@@ -354,7 +355,7 @@ class DensityExplorer(QMainWindow):
 
         # compute RDP + concentration
         self.RDPs[file_id]['brush'], self.RDPs[file_id]['gap'], \
-        self.concentrations[file_id]['brush'] = gap_brush_analysis.calc_2D_avg_RDP(
+        self.concentrations[file_id]['brush'], self.poly_concentrations[file_id]['brush'] = gap_brush_analysis.calc_2D_avg_RDP(
             self.file_xyz_path[file_id],
             arr.shape[:3],
             int(vals['gap']),
@@ -367,6 +368,14 @@ class DensityExplorer(QMainWindow):
         concentration_brush_path = parent_path / "concentration_brush.dat"
         if not concentration_brush_path.exists():
             np.savetxt(concentration_brush_path, self.concentrations[file_id]['brush'],
+                       header=path,
+                       comments="# ",
+                       fmt="%.6e"
+                       )
+
+        poly_concentration_brush_path = parent_path / "poly_concentration_brush.dat"
+        if not poly_concentration_brush_path.exists():
+            np.savetxt(poly_concentration_brush_path, self.poly_concentrations[file_id]['brush'],
                        header=path,
                        comments="# ",
                        fmt="%.6e"
